@@ -10,7 +10,7 @@ export interface TicketCheckIn {
 
 function validate(value: unknown): string {
   if (typeof value !== "string" || !/^[a-zA-Z0-9_-]{1,256}$/.test(value))
-    throw new Error("QR code does not contain a valid ticketId.");
+    throw new Error("Scanned code does not contain a valid ticketId.");
   return value;
 }
 // Supported QR contracts: raw ID, {"ticketId":"..."}, or HTTPS URL with ?ticketId=...
