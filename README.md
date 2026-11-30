@@ -9,7 +9,7 @@ Expo + React Native + TypeScript for Android and iOS. Online ticket check-in is 
 3. Run `npm start`. Open the project in Expo Go on a physical Android or iOS phone.
 4. Sign in, allow camera access, and scan a ticket inside the app.
 
-Your phone must reach the API. `localhost` refers to the phone itself, so use a reachable HTTPS API host. The terminal development QR opens the app; ticket QR codes are scanned after login. Native Android/iOS are the targets; web secure storage is not supported.
+Your phone must reach the API. `localhost` refers to the phone itself, so use a reachable HTTPS API host. The terminal development QR opens the app; ticket QR or bar codes are scanned after login. Native Android/iOS are the targets; web secure storage is not supported.
 
 ## Understand the pieces
 

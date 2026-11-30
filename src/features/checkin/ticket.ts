@@ -20,7 +20,7 @@ export function getTicketId(payload: string): string {
     try {
       return validate(JSON.parse(value).ticketId);
     } catch {
-      throw new Error("QR code must contain a valid ticketId.");
+      throw new Error("Scanned code must contain a valid ticketId.");
     }
   }
   if (/^https?:\/\//i.test(value)) {

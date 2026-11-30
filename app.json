@@ -34,7 +34,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow National Acts to scan ticket QR codes.",
+          "cameraPermission": "Allow National Acts to scan ticket QR or bar codes.",
           "recordAudioAndroid": false
         }
       ],

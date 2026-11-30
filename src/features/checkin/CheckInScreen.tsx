@@ -36,7 +36,7 @@ export function CheckInScreen() {
         <Text style={styles.title}>Ticket check-in</Text>
         <EventSelection />
         <Button
-          title="Open scanner"
+          title="Scan Tickets"
           disabled={!event}
           onPress={() => setScanning(true)}
         />
@@ -163,7 +163,7 @@ function Scanner({ onClose }: { onClose: () => void }) {
         }
       />
       <Text style={styles.text}>
-        Point the camera at a ticket&apos;s QR code. Keep the result visible
+        Point the camera at a ticket&apos;s QR or bar code. Keep the result visible
         until you&apos;re ready for the next guest.
       </Text>
       {!permission ? (
@@ -196,7 +196,7 @@ function Scanner({ onClose }: { onClose: () => void }) {
         <CameraView
           style={{ height: 320, borderRadius: 16, overflow: "hidden" }}
           facing="back"
-          barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+          barcodeScannerSettings={{ barcodeTypes: ["qr", "code128", "code39"] }}
           onBarcodeScanned={({ data }) => void scan(data)}
           onMountError={() =>
             setCameraError(
@@ -205,7 +205,6 @@ function Scanner({ onClose }: { onClose: () => void }) {
           }
         />
       ) : null}
-      <Button title="Close" disabled={busy} onPress={onClose} />
       {!!cameraError && (
         <>
           <Text style={styles.error}>{cameraError}</Text>
