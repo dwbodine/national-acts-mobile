@@ -53,15 +53,18 @@ function useStore(token: string) {
   const [sellerId, setSellerId] = useState<number>();
   const [eventId, setEventId] = useState<number>();
   const load = useCallback(
-    (id: number, force = false): Promise<SellerEvent[]> => {
+    function loadEvents(id: number, force = false): Promise<SellerEvent[]> {
       const running = pending.current.get(id);
-      if (running) return running;
+      if (running) {
+        if (!force) return running;
+        return running.catch(() => {}).then(() => loadEvents(id, true));
+      }
       const saved = cache.current[id];
       if (!force && saved && Date.now() - saved.fetchedAt < 60000)
         return Promise.resolve(saved.events);
       const promise = request(
         `/events/getEventsAndOrders?portal=1&sellerId=${id}`,
-        { token, method: "GET" },
+        { token, method: "GET", fresh: force },
       )
         .then((data) => {
           if (

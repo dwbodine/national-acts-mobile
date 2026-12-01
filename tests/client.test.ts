@@ -82,6 +82,42 @@ test("event requests use GET with authentication and no body", async () => {
   }
 });
 
+test("forced refreshes bypass HTTP caches with unique URLs and keep authentication", async () => {
+  config.apiUrl = "https://api.example.com";
+  const original = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = async (url, init) => {
+    const parsed = new URL(String(url));
+    assert.equal(parsed.searchParams.get("sellerId"), "9");
+    assert.equal(parsed.searchParams.get("portal"), "1");
+    assert.ok(parsed.searchParams.get("_refresh"));
+    assert.equal(init?.method, "GET");
+    const headers = new Headers(init?.headers);
+    assert.equal(headers.get("Authorization"), "Bearer staff-token");
+    assert.equal(headers.get("Cache-Control"), "no-cache, no-store");
+    assert.equal(headers.get("Pragma"), "no-cache");
+    urls.push(String(url));
+    return new Response(
+      JSON.stringify({ checkedInDate: urls.length === 1 ? "old" : "updated" }),
+    );
+  };
+  try {
+    const options = {
+      method: "GET",
+      token: "staff-token",
+      fresh: true,
+    } as const;
+    await request("/events/getEventsAndOrders?portal=1&sellerId=9", options);
+    assert.deepEqual(
+      await request("/events/getEventsAndOrders?portal=1&sellerId=9", options),
+      { checkedInDate: "updated" },
+    );
+    assert.notEqual(urls[0], urls[1]);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("check-in event mismatch preserves the 400 response and server explanation", async () => {
   config.apiUrl = "https://api.example.com";
   const original = globalThis.fetch;

@@ -1,4 +1,4 @@
-import moment from "moment";
+import { formatCheckInTimestamp } from "./checkin-time.ts";
 
 export interface TicketCheckIn {
   ticketId: string;
@@ -54,7 +54,7 @@ export function parseCheckIn(data: unknown): TicketCheckIn {
 export function resultMessage(ticket: TicketCheckIn): string {
   const name = ticket.ticketHolderName?.trim();
   const time = ticket.checkInTime
-    ? moment(ticket.checkInTime).format("h:mm A")
+    ? formatCheckInTimestamp(ticket.checkInTime)
     : "";
   let msg = "";
   switch (ticket.checkInStatus) {

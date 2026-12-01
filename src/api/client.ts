@@ -9,6 +9,7 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+let refreshSequence = 0;
 export async function request(
   path: string,
   options: {
@@ -17,6 +18,7 @@ export async function request(
     login?: boolean;
     apiKey?: string;
     method?: "GET" | "POST";
+    fresh?: boolean;
   } = {},
 ): Promise<unknown> {
   if (!config.apiUrl)
@@ -24,13 +26,19 @@ export async function request(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 30000);
   const apiKey = options.apiKey ?? config.apiKey;
+  const requestPath = options.fresh
+    ? `${path}${path.includes("?") ? "&" : "?"}_refresh=${Date.now()}-${++refreshSequence}`
+    : path;
   try {
-    const response = await fetch(`${config.apiUrl}${path}`, {
+    const response = await fetch(`${config.apiUrl}${requestPath}`, {
       method: options.method ?? "POST",
       headers: {
         "Content-Type": "application/json",
         "x-api-key": apiKey,
         ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
+        ...(options.fresh
+          ? { "Cache-Control": "no-cache, no-store", Pragma: "no-cache" }
+          : {}),
       },
       body:
         options.body === undefined ? undefined : JSON.stringify(options.body),

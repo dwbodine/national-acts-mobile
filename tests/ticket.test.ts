@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import {
   getTicketId,
   parseCheckIn,
   resultMessage,
 } from "../src/features/checkin/ticket.ts";
+const previousTimeZone = process.env.TZ;
+process.env.TZ = "America/New_York";
+after(() => {
+  if (previousTimeZone === undefined) delete process.env.TZ;
+  else process.env.TZ = previousTimeZone;
+});
 test("extracts supported QR payloads", () => {
   for (const value of [
     " abc-123 ",
@@ -51,11 +57,11 @@ test("rejects malformed server responses", () => {
     assert.throws(() => parseCheckIn(data));
 });
 
-test("formats check-in times with AM/PM without changing the server time zone", () => {
+test("converts UTC check-in result times to the device time zone", () => {
   for (const [time, expected] of [
-    ["16:03:15", "4:03 PM"],
-    ["00:03:15", "12:03 AM"],
-    ["12:03:15", "12:03 PM"],
+    ["16:03:15", "12:03 PM"],
+    ["00:03:15", "8:03 PM"],
+    ["12:03:15", "8:03 AM"],
   ]) {
     for (const status of [1, 2]) {
       const prefix = status === 1 ? "Checked in" : "Already checked in";
@@ -66,9 +72,24 @@ test("formats check-in times with AM/PM without changing the server time zone", 
           errorMessage: "",
           checkInTime: `2025-07-05 ${time}`,
         }),
-        `${prefix} at ${expected}`,
+        `${prefix} at ${expected} EDT`,
       );
     }
+  }
+});
+
+test("shows the reported December UTC check-in as 8:47 AM Eastern", (t) => {
+  t.mock.method(Date.prototype, "getTimezoneOffset", () => 780);
+  for (const checkInStatus of [1, 2]) {
+    const prefix = checkInStatus === 1 ? "Checked in" : "Already checked in";
+    assert.equal(
+      resultMessage({
+        ticketId: "abc",
+        checkInStatus,
+        checkInTime: "2026-12-01 13:47:24",
+      }),
+      `${prefix} at 8:47 AM EST`,
+    );
   }
 });
 
