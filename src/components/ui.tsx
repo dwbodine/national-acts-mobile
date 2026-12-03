@@ -6,6 +6,9 @@ export const colors = {
   text: "#f4f6fa",
   muted: "#b4bfd0",
   accent: "#f0b957",
+  red: "#d8061a",
+  white: "#FFFFFF",
+  green: "#00ff00",
 };
 export function Button({
   title,
@@ -29,10 +32,10 @@ export function Button({
 }
 export const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 24, gap: 18, flexGrow: 1 },
-  title: { color: colors.text, fontSize: 28, fontWeight: "700" },
+  content: { padding: 18, gap: 18, flexGrow: 1 },
+  title: { color: colors.text, fontSize: 18, fontWeight: "700", textAlign: "center" },
   text: { color: colors.muted, fontSize: 16, lineHeight: 24 },
-  error: { color: "#ffb5b5", fontSize: 16 },
+  error: { color: colors.red, fontSize: 16 },
   input: {
     borderWidth: 1,
     borderColor: "#596779",
@@ -42,11 +45,11 @@ export const styles = StyleSheet.create({
     fontSize: 16,
   },
   button: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.red,
     padding: 16,
     borderRadius: 10,
     alignItems: "center",
     minHeight: 50,
   },
-  buttonText: { color: "#10151e", fontWeight: "700", fontSize: 16 },
+  buttonText: { color: colors.white, fontWeight: "700", fontSize: 16 },
 });

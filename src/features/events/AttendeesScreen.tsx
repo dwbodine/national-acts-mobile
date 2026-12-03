@@ -102,11 +102,13 @@ export function AttendeesScreen() {
           .join(" ") || "Unnamed attendee",
     })),
   );
-  const filtered = attendees.filter((item) =>
-    `${item.name} ${item.order.ticketPartnerOrderId} ${item.ticket.ticketType ?? ""}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
+  const filtered = attendees
+    .filter((item) =>
+      `${item.name} ${item.order.ticketPartnerOrderId} ${item.ticket.ticketType ?? ""}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
   return (
     <>
@@ -197,7 +199,7 @@ export function AttendeesScreen() {
               <Text
                 style={[
                   styles.text,
-                  { color: item.ticket.isCheckedIn ? "#7ee2a8" : "#ffb5b5", fontWeight: "700" },
+                  { color: item.ticket.isCheckedIn ? colors.green : colors.red, fontWeight: "700" },
                 ]}
               >
                 {item.name}

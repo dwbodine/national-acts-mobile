@@ -11,7 +11,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "../../auth/AuthProvider";
 import { ApiError } from "../../api/client";
-import { Button, styles } from "../../components/ui";
+import { Button, colors, styles } from "../../components/ui";
 import { checkIn } from "./checkin.service";
 import { getTicketId, resultMessage } from "./ticket";
 import { useCheckInSound } from "./useCheckInSound";
@@ -151,21 +151,6 @@ function Scanner({ onClose }: { onClose: () => void }) {
       <Text style={styles.title}>
         {event?.eventTitle || event?.title || "Ticket check-in"}
       </Text>
-      <CheckInSummary tickets={tickets} />
-      <Button
-        title="Show Attendee List"
-        disabled={busy}
-        onPress={() =>
-          router.replace({
-            pathname: "/[feature]",
-            params: { feature: "attendees" },
-          })
-        }
-      />
-      <Text style={styles.text}>
-        Point the camera at a ticket&apos;s QR or bar code. Keep the result visible
-        until you&apos;re ready for the next guest.
-      </Text>
       {!permission ? (
         <ActivityIndicator />
       ) : !permission.granted ? (
@@ -232,7 +217,17 @@ function Scanner({ onClose }: { onClose: () => void }) {
                   : "#542b35",
           }}
         >
-          <Text style={[styles.title, { fontSize: 24 }]}>{result.text}</Text>
+          <Text
+            style={[
+              styles.title,
+              {
+                fontSize: 24,
+                color: result.status === 1 ? colors.green : colors.red,
+              },
+            ]}
+          >
+            {result.text}
+          </Text>
           {!!result.id && <Text style={styles.text}>Ticket: {result.id}</Text>}
           <Button
             title="Scan next ticket"
@@ -243,6 +238,21 @@ function Scanner({ onClose }: { onClose: () => void }) {
           />
         </View>
       )}
+      <CheckInSummary tickets={tickets} />
+      <Button
+        title="Show Attendee List"
+        disabled={busy}
+        onPress={() =>
+          router.replace({
+            pathname: "/[feature]",
+            params: { feature: "attendees" },
+          })
+        }
+      />
+      <Text style={styles.text}>
+        Point the camera at a ticket&apos;s QR or bar code. Keep the result visible
+        until you&apos;re ready for the next guest.
+      </Text>
     </ScrollView>
   );
 }
