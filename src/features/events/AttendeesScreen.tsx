@@ -199,7 +199,7 @@ export function AttendeesScreen() {
               <Text
                 style={[
                   styles.text,
-                  { color: item.ticket.isCheckedIn ? colors.green : colors.red, fontWeight: "700" },
+                  { color: item.ticket.isCheckedIn ? colors.green : colors.text, fontWeight: "700" },
                 ]}
               >
                 {item.name}
